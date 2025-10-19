@@ -1,0 +1,4 @@
+<div class="transacao">
+   {{ transacao().tipo === 'Saque' ? '-' : '' }}{{ transacao().valor.valueOf() | currency:'BRL' }}
+  <span class="data">{{ transacao().data | date:'dd/MM/yyyy' }}</span>
+</div>

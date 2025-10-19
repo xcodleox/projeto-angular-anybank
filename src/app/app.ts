@@ -1,11 +1,37 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
+import { Banner } from "./banner/banner";
+import { FormNovaTransacao } from "./form-nova-transacao/form-nova-transacao";
+import { TipoTransacao, Transacao } from './modelos/transacao';
+import { Extrato } from "./extrato/extrato";
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [Banner, FormNovaTransacao, Extrato],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('anybank');
+   transacoes = signal<Transacao[]>([]);
+
+  saldo = computed(() => {
+     return this.transacoes().reduce((acc, transacaoAtual) => {
+      switch (transacaoAtual.tipo) {
+        case TipoTransacao.DEPOSITO:
+          return acc + transacaoAtual.valor.valueOf();
+      
+          case TipoTransacao.SAQUE:
+            return acc - transacaoAtual.valor.valueOf();
+        default:
+          throw new Error('Tipo de transação invalida!')
+      }
+       
+     }, 0);
+   });
+ 
+   processarTransacao(transacao: Transacao) {
+    if(transacao.tipo === TipoTransacao.SAQUE && transacao.valor.valueOf() > this.saldo()){
+      return alert('Saldo insuficiente!')
+    }
+     this.transacoes.update((listaAtual) => [transacao, ...listaAtual]);
+   }
 }
